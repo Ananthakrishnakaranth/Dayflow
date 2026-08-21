@@ -1,0 +1,64 @@
+# ---------------------------------------------------------------------------
+# Dayflow — root .gitignore (covers both client/ and server/)
+# ---------------------------------------------------------------------------
+
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+.yarn/install-state.gz
+
+# Environment variables — NEVER commit these
+.env
+.env.*
+!.env.example
+
+# ---------------------------------------------------------------------------
+# Client (Next.js)
+# ---------------------------------------------------------------------------
+client/.next/
+client/out/
+client/build/
+client/next-env.d.ts
+client/.vercel
+client/*.tsbuildinfo
+
+# ---------------------------------------------------------------------------
+# Server (Express + Prisma + SQLite)
+# ---------------------------------------------------------------------------
+server/dist/
+server/*.tsbuildinfo
+
+# SQLite database files — each dev has their own, never share them
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+server/prisma/*.db
+server/prisma/*.db-journal
+
+# Uploaded files (logos, profile pictures, leave certificates)
+server/uploads/*
+!server/uploads/.gitkeep
+
+# ---------------------------------------------------------------------------
+# Logs & caches
+# ---------------------------------------------------------------------------
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.npm
+.eslintcache
+.cache/
+coverage/
+
+# ---------------------------------------------------------------------------
+# Editors & OS
+# ---------------------------------------------------------------------------
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
