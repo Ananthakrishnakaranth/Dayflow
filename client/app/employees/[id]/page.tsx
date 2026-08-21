@@ -27,7 +27,7 @@ export default async function EmployeePage({
     <main className="mx-auto max-w-7xl px-6 py-10">
       <div className="space-y-6">
         {/* Employee Profile */}
-        <EmployeeProfile employee={employee} />
+        <EmployeeProfile />
 
         {/* Profile Navigation */}
         <div className="flex justify-end">

@@ -1,50 +1,60 @@
-import { employees } from "@/data/employees";
+import Link from "next/link";
+
 import EmployeeCard from "@/components/ui/EmployeeCard";
-import { Search, Plus } from "lucide-react";
+import { employees } from "@/data/employees";
 
 export default function EmployeesPage() {
   return (
-    <main className="mx-auto max-w-7xl px-6 py-10">
-
-      <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
+    <main className="mx-auto w-full max-w-7xl px-6 py-8">
+      {/* Header */}
+      <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-3xl font-bold">
             Employees
           </h1>
 
-          <p className="mt-1 text-sm text-gray-500">
-            Manage and view all employees
+          <p className="mt-2 text-gray-500">
+            Manage and view all employees.
           </p>
-        </div>  
+        </div>
 
-        <button className="flex items-center justify-center gap-2 rounded-xl bg-black px-5 py-3 text-sm font-medium text-white">
-          <Plus size={18} />
-          New Employee
-        </button>
+        {/* NEW */}
+        <Link
+          href="/employees/new"
+          className="inline-flex w-fit items-center justify-center rounded-xl bg-black px-5 py-3 text-sm font-medium text-white transition hover:bg-gray-800"
+        >
+          NEW
+        </Link>
       </div>
 
-      <div className="relative mt-8 max-w-md">
-        <Search
-          size={18}
-          className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
-        />
+      {/* Employee List */}
+      {employees.length === 0 ? (
+        <section className="rounded-2xl border bg-white p-10 text-center">
+          <h2 className="text-lg font-semibold">
+            No employees found
+          </h2>
 
-        <input
-          type="text"
-          placeholder="Search employees..."
-          className="w-full rounded-xl border bg-white py-3 pl-10 pr-4 text-sm outline-none"
-        />
-      </div>
+          <p className="mt-2 text-sm text-gray-500">
+            Add your first employee to get started.
+          </p>
 
-      <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        {employees.map((employee) => (
-          <EmployeeCard
-            key={employee.id}
-            employee={employee}
-          />
-        ))}
-      </div>
-
+          <Link
+            href="/employees/new"
+            className="mt-5 inline-flex rounded-xl bg-black px-5 py-3 text-sm font-medium text-white transition hover:bg-gray-800"
+          >
+            Add Employee
+          </Link>
+        </section>
+      ) : (
+        <section className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {employees.map((employee) => (
+            <EmployeeCard
+              key={employee.id}
+              employee={employee}
+            />
+          ))}
+        </section>
+      )}
     </main>
   );
 }

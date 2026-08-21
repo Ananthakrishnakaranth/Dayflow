@@ -1,136 +1,209 @@
-import type { ReactNode } from "react";
+"use client";
 
 import {
+  CalendarDays,
+  BriefcaseBusiness,
   Mail,
-  Phone,
   MapPin,
-  Calendar,
-  Briefcase,
-  Award,
+  Phone,
+  User,
 } from "lucide-react";
 
-import { Employee } from "@/types/employee";
+import { employees } from "@/data/employees";
 
-interface EmployeeProfileProps {
-  employee: Employee;
-}
-
-export default function EmployeeProfile({
-  employee,
-}: EmployeeProfileProps) {
-  const statusLabel =
-    employee.status === "PRESENT"
-      ? "Present"
-      : employee.status === "LEAVE"
-        ? "On Leave"
-        : "Absent";
-
-  const statusColor =
-    employee.status === "PRESENT"
-      ? "bg-green-500"
-      : employee.status === "LEAVE"
-        ? "bg-purple-500"
-        : "bg-yellow-500";
+export default function EmployeeProfile() {
+  // For now, use the first employee as the logged-in employee.
+  // Later this can come from authentication/backend.
+  const employee = employees[0];
 
   return (
-    <main className="mx-auto max-w-5xl px-6 py-10">
+    <div className="space-y-6">
 
-      {/* Profile Header */}
+      {/* =========================
+          PROFILE HEADER
+      ========================== */}
       <section className="rounded-2xl border bg-white p-6">
-        <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
+        <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
 
-          <img
-            src={employee.avatar}
-            alt={employee.name}
-            className="h-28 w-28 rounded-full object-cover"
-          />
+          <div className="flex items-center gap-5">
 
-          <div className="flex-1">
-            <h1 className="text-3xl font-bold text-gray-900">
-              {employee.name}
-            </h1>
-
-            <p className="mt-1 text-gray-500">
-              {employee.position}
-            </p>
-
-            <p className="mt-1 text-sm text-gray-400">
-              {employee.employeeId}
-            </p>
-
-            <div className="mt-4 flex items-center gap-2">
-              <span
-                className={`h-2.5 w-2.5 rounded-full ${statusColor}`}
+            {/* Profile Picture */}
+            <div className="h-24 w-24 overflow-hidden rounded-full border bg-gray-100">
+              <img
+                src={employee.avatar}
+                alt={employee.name}
+                className="h-full w-full object-cover"
               />
+            </div>
 
-              <span className="text-sm font-medium text-gray-700">
-                {statusLabel}
-              </span>
+            {/* Basic Information */}
+            <div>
+              <h1 className="text-2xl font-bold">
+                {employee.name}
+              </h1>
+
+              <p className="mt-1 text-gray-500">
+                {employee.position}
+              </p>
+
+              <p className="mt-2 text-sm text-gray-400">
+                {employee.employeeId}
+              </p>
+
+              {/* Attendance Status */}
+              <div className="mt-2 flex items-center gap-2 text-sm">
+                <span className="h-2.5 w-2.5 rounded-full bg-green-500" />
+
+                <span className="text-green-600">
+                  Present
+                </span>
+              </div>
             </div>
           </div>
 
-          <button
-            type="button"
-            className="rounded-xl border px-5 py-2.5 text-sm font-medium hover:bg-gray-50"
+          {/* Edit Profile Button */}
+          <a
+            href="/profile/edit"
+            className="inline-flex w-fit items-center justify-center rounded-xl border px-5 py-3 text-sm font-medium transition hover:bg-gray-50"
           >
             Edit Profile
-          </button>
-
+          </a>
         </div>
       </section>
 
-      {/* Personal Information */}
-      <section className="mt-6 rounded-2xl border bg-white p-6">
 
-        <h2 className="text-lg font-semibold text-gray-900">
-          Personal Information
-        </h2>
+      {/* =========================
+          PERSONAL INFORMATION
+      ========================== */}
+      <section className="rounded-2xl border bg-white p-6">
+
+        <div className="flex items-center gap-3">
+          <User size={20} />
+
+          <h2 className="text-xl font-semibold">
+            Personal Information
+          </h2>
+        </div>
 
         <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
 
-          <InfoItem
-            icon={<Mail size={18} />}
-            label="Email"
-            value={employee.email}
-          />
+          {/* Email */}
+          <div className="flex items-start gap-3">
+            <div className="rounded-lg bg-gray-100 p-3">
+              <Mail size={18} />
+            </div>
 
-          <InfoItem
-            icon={<Phone size={18} />}
-            label="Phone"
-            value={employee.phone}
-          />
+            <div>
+              <p className="text-sm text-gray-500">
+                Email
+              </p>
 
-          <InfoItem
-            icon={<MapPin size={18} />}
-            label="Location"
-            value={employee.location}
-          />
+              <p className="mt-1 font-medium">
+                {employee.email}
+              </p>
+            </div>
+          </div>
 
-          <InfoItem
-            icon={<Calendar size={18} />}
-            label="Joining Date"
-            value={employee.joiningDate}
-          />
 
-          <InfoItem
-            icon={<Briefcase size={18} />}
-            label="Department"
-            value={employee.department}
-          />
+          {/* Phone */}
+          <div className="flex items-start gap-3">
+            <div className="rounded-lg bg-gray-100 p-3">
+              <Phone size={18} />
+            </div>
 
-          <InfoItem
-            icon={<Briefcase size={18} />}
-            label="Employee ID"
-            value={employee.employeeId}
-          />
+            <div>
+              <p className="text-sm text-gray-500">
+                Phone
+              </p>
+
+              <p className="mt-1 font-medium">
+                {employee.phone}
+              </p>
+            </div>
+          </div>
+
+
+          {/* Location */}
+          <div className="flex items-start gap-3">
+            <div className="rounded-lg bg-gray-100 p-3">
+              <MapPin size={18} />
+            </div>
+
+            <div>
+              <p className="text-sm text-gray-500">
+                Location
+              </p>
+
+              <p className="mt-1 font-medium">
+                {employee.location}
+              </p>
+            </div>
+          </div>
+
+
+          {/* Joining Date */}
+          <div className="flex items-start gap-3">
+            <div className="rounded-lg bg-gray-100 p-3">
+              <CalendarDays size={18} />
+            </div>
+
+            <div>
+              <p className="text-sm text-gray-500">
+                Joining Date
+              </p>
+
+              <p className="mt-1 font-medium">
+                {employee.joiningDate}
+              </p>
+            </div>
+          </div>
+
+
+          {/* Department */}
+          <div className="flex items-start gap-3">
+            <div className="rounded-lg bg-gray-100 p-3">
+              <BriefcaseBusiness size={18} />
+            </div>
+
+            <div>
+              <p className="text-sm text-gray-500">
+                Department
+              </p>
+
+              <p className="mt-1 font-medium">
+                {employee.department}
+              </p>
+            </div>
+          </div>
+
+
+          {/* Employee ID */}
+          <div className="flex items-start gap-3">
+            <div className="rounded-lg bg-gray-100 p-3">
+              <BriefcaseBusiness size={18} />
+            </div>
+
+            <div>
+              <p className="text-sm text-gray-500">
+                Employee ID
+              </p>
+
+              <p className="mt-1 font-medium">
+                {employee.employeeId}
+              </p>
+            </div>
+          </div>
 
         </div>
       </section>
 
-      {/* About */}
-      <section className="mt-6 rounded-2xl border bg-white p-6">
 
-        <h2 className="text-lg font-semibold text-gray-900">
+      {/* =========================
+          ABOUT
+      ========================== */}
+      <section className="rounded-2xl border bg-white p-6">
+
+        <h2 className="text-xl font-semibold">
           About
         </h2>
 
@@ -140,79 +213,59 @@ export default function EmployeeProfile({
 
       </section>
 
-      {/* Skills */}
-      <section className="mt-6 rounded-2xl border bg-white p-6">
 
-        <h2 className="text-lg font-semibold text-gray-900">
+      {/* =========================
+          SKILLS
+      ========================== */}
+      <section className="rounded-2xl border bg-white p-6">
+
+        <h2 className="text-xl font-semibold">
           Skills
         </h2>
 
         <div className="mt-4 flex flex-wrap gap-2">
+
           {employee.skills.map((skill) => (
             <span
               key={skill}
-              className="rounded-full bg-gray-100 px-4 py-2 text-sm text-gray-700"
+              className="rounded-full bg-gray-100 px-4 py-2 text-sm font-medium text-gray-700"
             >
               {skill}
             </span>
           ))}
+
         </div>
 
       </section>
 
-      {/* Certifications */}
-      <section className="mt-6 rounded-2xl border bg-white p-6">
 
-        <div className="flex items-center gap-2">
-          <Award size={20} />
+      {/* =========================
+          MY ATTENDANCE
+      ========================== */}
+      <section className="rounded-2xl border bg-white p-6">
 
-          <h2 className="text-lg font-semibold text-gray-900">
-            Certifications
-          </h2>
-        </div>
+        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
 
-        <div className="mt-4 space-y-3">
-          {employee.certifications.map((certification) => (
-            <div
-              key={certification}
-              className="rounded-xl border p-4 text-sm text-gray-700"
-            >
-              {certification}
-            </div>
-          ))}
+          <div>
+            <h2 className="text-xl font-semibold">
+              My Attendance
+            </h2>
+
+            <p className="mt-1 text-sm text-gray-500">
+              View your attendance records and working hours.
+            </p>
+          </div>
+
+          <a
+            href="/attendance"
+            className="inline-flex w-fit rounded-xl bg-black px-5 py-3 text-sm font-medium text-white transition hover:bg-gray-800"
+          >
+            View Attendance
+          </a>
+
         </div>
 
       </section>
-
-    </main>
-  );
-}
-
-function InfoItem({
-  icon,
-  label,
-  value,
-}: {
-  icon: ReactNode;
-  label: string;
-  value: string;
-}) {
-  return (
-    <div className="flex gap-4">
-
-      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-gray-100 text-gray-600">
-        {icon}
-      </div>
-
-      <div>
-        <p className="text-xs text-gray-500">
-          {label}
-        </p>
-
-        <p className="mt-1 text-sm font-medium text-gray-900">
-          {value}
-        </p>
-      </div>
 
     </div>
   );
