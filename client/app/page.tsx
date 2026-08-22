@@ -64,7 +64,7 @@ export default function DashboardPage() {
           <nav className="flex items-center gap-6 text-sm">
             <TabButton label="Employees" active={activeTab === 'employees'} onClick={() => setActiveTab('employees')} />
             <TabButton label="Attendance" active={activeTab === 'attendance'} onClick={() => router.push('/attendance')} />
-            <TabButton label="Time off" active={activeTab === 'timeoff'} onClick={() => setActiveTab('timeoff')} />
+            <TabButton label="Time off" active={activeTab === 'timeoff'} onClick={() => router.push('/timeoff')} />
           </nav>
         </div>
 

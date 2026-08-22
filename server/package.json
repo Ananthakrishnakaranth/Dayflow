@@ -8,13 +8,15 @@
     "build": "tsc",
     "start": "tsx src/index.ts",
     "migrate": "prisma migrate dev",
-    "studio": "prisma studio"
+    "studio": "prisma studio",
+    "seed": "tsx --env-file=../.env prisma/seed.ts"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
+    "@dotenvx/dotenvx": "^2.21.0",
     "@libsql/client": "^0.17.4",
     "@prisma/adapter-libsql": "^7.9.1",
     "@prisma/client": "^7.9.1",
@@ -35,7 +37,7 @@
     "@types/express": "^5.0.6",
     "@types/jsonwebtoken": "^9.0.10",
     "@types/multer": "^2.2.0",
-    "@types/node": "^22.10.0",
+    "@types/node": "^22.20.1",
     "prisma": "^7.9.1",
     "tsx": "^4.23.12",
     "typescript": "^5.6.3"

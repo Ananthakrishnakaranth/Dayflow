@@ -155,9 +155,9 @@ export default function AdminAttendancePage() {
             <Link href="/attendance" className="border-b-2 border-foreground pb-3 pt-3 text-foreground font-semibold">
               Attendance
             </Link>
-            <span className="text-muted-foreground cursor-not-allowed">
+            <Link href="/timeoff" className="text-muted-foreground hover:text-foreground">
               Time off
-            </span>
+            </Link>
           </nav>
         </div>
 
