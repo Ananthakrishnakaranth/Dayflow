@@ -1,0 +1,111 @@
+'use client'
+
+import { useState } from 'react'
+import Link from 'next/link'
+
+export default function SignInPage() {
+  const [loginId, setLoginId] = useState('')
+  const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
+  const [error, setError] = useState('')
+
+  function handleSignIn(e: React.FormEvent) {
+    e.preventDefault()
+    setError('')
+
+    if (!loginId.trim() || !password) {
+      setError('Enter your login ID or email and password.')
+      return
+    }
+
+    // TODO: wire up your auth call here
+    console.log('Sign in', { loginId, password })
+  }
+
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-black px-4">
+      <div className="w-full max-w-sm rounded-lg border border-neutral-800 bg-neutral-950 p-8">
+        <div className="mb-8 rounded-md border border-neutral-800 bg-neutral-900 py-3 text-center text-sm text-neutral-400">
+          App / Web Logo
+        </div>
+
+        <form onSubmit={handleSignIn} noValidate>
+          <label htmlFor="loginId" className="mb-2 block text-sm text-neutral-300">
+            Login ID / Email
+          </label>
+          <input
+            id="loginId"
+            type="text"
+            value={loginId}
+            onChange={(e) => setLoginId(e.target.value)}
+            className="mb-5 w-full rounded-md border border-neutral-700 bg-neutral-900 px-3 py-2.5 text-sm text-neutral-100 outline-none focus:border-violet-500"
+            placeholder="OIJODO20220001 or you@company.com"
+            autoComplete="username"
+          />
+
+          <label htmlFor="password" className="mb-2 block text-sm text-neutral-300">
+            Password
+          </label>
+          <div className="relative mb-2">
+            <input
+              id="password"
+              type={showPassword ? 'text' : 'password'}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="w-full rounded-md border border-neutral-700 bg-neutral-900 px-3 py-2.5 pr-10 text-sm text-neutral-100 outline-none focus:border-violet-500"
+              placeholder="••••••••"
+              autoComplete="current-password"
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((v) => !v)}
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-500 hover:text-neutral-300"
+            >
+              {showPassword ? <EyeOffIcon /> : <EyeIcon />}
+            </button>
+          </div>
+
+          {error && (
+            <p role="alert" className="mb-3 text-sm text-red-400">
+              {error}
+            </p>
+          )}
+
+          <button
+            type="submit"
+            className="mt-4 w-full rounded-md bg-violet-600 py-2.5 text-sm font-medium text-white transition hover:bg-violet-500"
+          >
+            Sign in
+          </button>
+        </form>
+
+        <p className="mt-6 text-center text-sm text-neutral-500">
+          Don&apos;t have an account?{' '}
+          <Link href="/signup" className="text-violet-400 hover:underline">
+            Sign up
+          </Link>
+        </p>
+      </div>
+    </div>
+  )
+}
+
+function EyeIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7Z" />
+      <circle cx="12" cy="12" r="3" />
+    </svg>
+  )
+}
+
+function EyeOffIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <path d="M3 3l18 18" />
+      <path d="M10.6 5.1A11 11 0 0 1 12 5c7 0 11 7 11 7a17.6 17.6 0 0 1-3.6 4.4M6.2 6.6A17.7 17.7 0 0 0 1 12s4 7 11 7a10.6 10.6 0 0 0 4.2-.9" />
+      <path d="M9.5 9.5A3 3 0 0 0 12 15a3 3 0 0 0 2.5-1.3" />
+    </svg>
+  )
+}
