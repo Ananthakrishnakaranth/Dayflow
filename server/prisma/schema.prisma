@@ -1,13 +1,104 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Get a free hosted Postgres database in seconds: `npx create-db`
-
-generator client {
-  provider = "prisma-client"
-  output   = "../generated/prisma"
-}
-
 datasource db {
   provider = "sqlite"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// ==========================================
+// 1. CORE USER IDENTITY MODEL
+// ==========================================
+model User {
+  id            String           @id @default(uuid())
+  employeeId    String           @unique
+  email         String           @unique
+  passwordHash  String
+  createdAt     DateTime         @default(now())
+  
+  // Database Engine Structural Relations
+  userRoles       UserRole[]
+  employeeProfile EmployeeProfile?
+  hrProfile       HRProfile?
+  attendance      Attendance[]
+  leaveRequests   LeaveRequest[]
+}
+
+// ==========================================
+// 2. DYNAMIC RBAC ACCESS CONTROL MODELS
+// ==========================================
+model Role {
+  id              String           @id @default(uuid())
+  name            String           @unique // e.g., "ADMIN", "EMPLOYEE"
+  userRoles       UserRole[]
+  rolePermissions RolePermission[]
+}
+
+model UserRole {
+  userId String
+  roleId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role   Role   @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@id([userId, roleId])
+}
+
+model Permission {
+  id              String           @id @default(uuid())
+  name            String           @unique // e.g., "leave:approve", "attendance:view_all"
+  rolePermissions RolePermission[]
+}
+
+model RolePermission {
+  roleId       String
+  permissionId String
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+}
+
+// ==========================================
+// 3. SEPARATED META STRUCTURE DETAIL TABLES
+// ==========================================
+model EmployeeProfile {
+  id              String @id @default(uuid())
+  userId          String @unique
+  address         String
+  phone           String
+  salaryStructure String // Formatted layout metadata tracking parameters
+  user            User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model HRProfile {
+  id             String @id @default(uuid())
+  userId         String @unique
+  department     String
+  officeLocation String
+  user           User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// ==========================================
+// 4. BUSINESS ACTION DATA ENGINE MODELS
+// ==========================================
+model Attendance {
+  id       String    @id @default(uuid())
+  userId   String
+  date     DateTime  @default(now())
+  checkIn  DateTime?
+  checkOut DateTime?
+  status   String    @default("PENDING") // PRESENT, ABSENT, HALF_DAY, LEAVE
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model LeaveRequest {
+  id         String   @id @default(uuid())
+  userId     String
+  leaveType  String   // PAID, SICK, UNPAID
+  startDate  DateTime
+  endDate    DateTime
+  status     String   @default("PENDING") // PENDING, APPROVED, REJECTED
+  remarks    String?
+  hrComments String?
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
