@@ -117,7 +117,10 @@ model Profile {
   panNumber         String?
   uanNumber         String?
 
-  salaryStructure String @default("Base: Unassigned") // untouched - Payroll/Salary Info module deferred
+  // Resume
+  about               String?
+  whatILoveAboutJob   String?
+  interestsAndHobbies String?
 }
 
 // ==========================================
@@ -160,4 +163,63 @@ model TimeOffAllocation {
   user          User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, leaveType, year])
+}
+
+// ==========================================
+// 5. PAYROLL / SALARY STRUCTURE
+// Company-wide policy (PayrollSettings, SalaryComponentConfig) is admin-configurable;
+// EmployeeSalary just holds each employee's wage - every component amount is
+// computed on read from wage + policy, so it always stays in sync when either changes.
+// ==========================================
+model PayrollSettings {
+  id              String @id @default(uuid())
+  companyId       String @unique
+  pfEmployeeRate  Float  @default(12) // % of Basic
+  pfEmployerRate  Float  @default(12) // % of Basic
+  professionalTax Float  @default(200) // fixed amount / month
+  company         Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+}
+
+model SalaryComponentConfig {
+  id              String  @id @default(uuid())
+  companyId       String
+  key             String // BASIC, HRA, STANDARD_ALLOWANCE, PERFORMANCE_BONUS, LEAVE_TRAVEL_ALLOWANCE, FIXED_ALLOWANCE
+  label           String
+  computationType String // PERCENT_OF_WAGE, PERCENT_OF_BASIC, REMAINDER
+  percentage      Float? // null for REMAINDER
+  order           Int
+  company         Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@unique([companyId, key])
+}
+
+model EmployeeSalary {
+  id                 String   @id @default(uuid())
+  userId             String   @unique
+  monthWage          Float
+  workingDaysPerWeek Int      @default(5)
+  breakTimeHours     Float    @default(1)
+  updatedAt          DateTime @updatedAt
+  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// ==========================================
+// 6. RESUME - SKILLS & CERTIFICATIONS
+// ==========================================
+model Skill {
+  id     String @id @default(uuid())
+  userId String
+  name   String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, name])
+}
+
+model Certification {
+  id     String @id @default(uuid())
+  userId String
+  name   String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, name])
 }

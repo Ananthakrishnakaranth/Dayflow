@@ -5,6 +5,7 @@ import { signToken } from "../lib/jwt";
 import { validatePasswordConfirmation } from "../lib/password";
 import { generateEmployeeId, generateUniqueCompanyCode } from "../lib/employeeId";
 import { companyLogoUpload } from "../lib/upload";
+import { seedDefaultPayrollConfig } from "../lib/payrollSeed";
 import { authenticateToken, requirePermission, AuthenticatedRequest } from "../middleware/auth";
 
 const router = Router();
@@ -59,6 +60,8 @@ router.post("/signup", companyLogoUpload.single("logo"), async (req: any, res: R
             },
             include: { company: true },
         });
+
+        await seedDefaultPayrollConfig(prisma, user.companyId);
 
         const token = signToken({ id: user.id, employeeId: user.employeeId, email: user.email, companyId: user.companyId });
 

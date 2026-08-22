@@ -59,7 +59,7 @@ router.get("/:id", authenticateToken, requirePermission("employee:profile_view")
     try {
         const user = await prisma.user.findFirst({
             where: { id: String(req.params.id), companyId: req.user!.companyId },
-            include: { profile: true, manager: true, company: true },
+            include: { profile: true, manager: true, company: true, skills: true, certifications: true },
         });
         if (!user) return res.status(404).json({ error: "Employee not found." });
 
@@ -78,6 +78,11 @@ router.get("/:id", authenticateToken, requirePermission("employee:profile_view")
             managerName: user.manager ? `${user.manager.firstName} ${user.manager.lastName}` : null,
             companyName: user.company.name,
             dateOfJoining: user.profile?.dateOfJoining ?? null,
+            about: user.profile?.about ?? null,
+            whatILoveAboutJob: user.profile?.whatILoveAboutJob ?? null,
+            interestsAndHobbies: user.profile?.interestsAndHobbies ?? null,
+            skills: user.skills.map((s) => ({ id: s.id, name: s.name })),
+            certifications: user.certifications.map((c) => ({ id: c.id, name: c.name })),
         };
 
         if (!canViewPrivate) return res.json({ data: base });
@@ -107,11 +112,12 @@ router.get("/:id", authenticateToken, requirePermission("employee:profile_view")
 // =========================================================================
 // 3. EDIT EMPLOYEE (self: limited fields / admin: full fields)
 // =========================================================================
-const SELF_EDITABLE_FIELDS = ["phone", "residingAddress"];
+const SELF_EDITABLE_FIELDS = ["phone", "residingAddress", "about", "whatILoveAboutJob", "interestsAndHobbies"];
 const ADMIN_EDITABLE_PROFILE_FIELDS = [
     "phone", "department", "designation", "officeLocation", "dateOfJoining",
     "dateOfBirth", "residingAddress", "nationality", "personalEmail", "gender", "maritalStatus",
     "bankAccountNumber", "bankName", "ifscCode", "panNumber", "uanNumber",
+    "about", "whatILoveAboutJob", "interestsAndHobbies",
 ];
 
 router.patch("/:id", authenticateToken, async (req: AuthenticatedRequest, res: Response): Promise<any> => {
@@ -187,6 +193,77 @@ router.post("/:id/avatar", authenticateToken, avatarUpload.single("avatar"), asy
         });
 
         return res.json({ profilePictureUrl });
+    } catch (error: any) {
+        return res.status(400).json({ error: error.message });
+    }
+});
+
+// =========================================================================
+// 5. SKILLS & CERTIFICATIONS (self or admin)
+// =========================================================================
+function canEditResume(req: AuthenticatedRequest, targetId: string): boolean {
+    return req.user!.id === targetId || req.user!.permissions.includes("profile:edit_all");
+}
+
+router.post("/:id/skills", authenticateToken, async (req: AuthenticatedRequest, res: Response): Promise<any> => {
+    const { name } = req.body;
+    if (!name) return res.status(400).json({ error: "name is required." });
+    try {
+        const target = await prisma.user.findFirst({ where: { id: String(req.params.id), companyId: req.user!.companyId } });
+        if (!target) return res.status(404).json({ error: "Employee not found." });
+        if (!canEditResume(req, target.id)) return res.status(403).json({ error: "Forbidden: you may only edit your own skills." });
+
+        const skill = await prisma.skill.create({ data: { userId: target.id, name } });
+        return res.status(201).json({ data: skill });
+    } catch (error: any) {
+        if (error.code === "P2002") return res.status(409).json({ error: "This skill is already listed." });
+        return res.status(400).json({ error: error.message });
+    }
+});
+
+router.delete("/:id/skills/:skillId", authenticateToken, async (req: AuthenticatedRequest, res: Response): Promise<any> => {
+    try {
+        const target = await prisma.user.findFirst({ where: { id: String(req.params.id), companyId: req.user!.companyId } });
+        if (!target) return res.status(404).json({ error: "Employee not found." });
+        if (!canEditResume(req, target.id)) return res.status(403).json({ error: "Forbidden: you may only edit your own skills." });
+
+        const skill = await prisma.skill.findFirst({ where: { id: String(req.params.skillId), userId: target.id } });
+        if (!skill) return res.status(404).json({ error: "Skill not found." });
+
+        await prisma.skill.delete({ where: { id: skill.id } });
+        return res.json({ message: "Skill removed." });
+    } catch (error: any) {
+        return res.status(400).json({ error: error.message });
+    }
+});
+
+router.post("/:id/certifications", authenticateToken, async (req: AuthenticatedRequest, res: Response): Promise<any> => {
+    const { name } = req.body;
+    if (!name) return res.status(400).json({ error: "name is required." });
+    try {
+        const target = await prisma.user.findFirst({ where: { id: String(req.params.id), companyId: req.user!.companyId } });
+        if (!target) return res.status(404).json({ error: "Employee not found." });
+        if (!canEditResume(req, target.id)) return res.status(403).json({ error: "Forbidden: you may only edit your own certifications." });
+
+        const certification = await prisma.certification.create({ data: { userId: target.id, name } });
+        return res.status(201).json({ data: certification });
+    } catch (error: any) {
+        if (error.code === "P2002") return res.status(409).json({ error: "This certification is already listed." });
+        return res.status(400).json({ error: error.message });
+    }
+});
+
+router.delete("/:id/certifications/:certId", authenticateToken, async (req: AuthenticatedRequest, res: Response): Promise<any> => {
+    try {
+        const target = await prisma.user.findFirst({ where: { id: String(req.params.id), companyId: req.user!.companyId } });
+        if (!target) return res.status(404).json({ error: "Employee not found." });
+        if (!canEditResume(req, target.id)) return res.status(403).json({ error: "Forbidden: you may only edit your own certifications." });
+
+        const certification = await prisma.certification.findFirst({ where: { id: String(req.params.certId), userId: target.id } });
+        if (!certification) return res.status(404).json({ error: "Certification not found." });
+
+        await prisma.certification.delete({ where: { id: certification.id } });
+        return res.json({ message: "Certification removed." });
     } catch (error: any) {
         return res.status(400).json({ error: error.message });
     }

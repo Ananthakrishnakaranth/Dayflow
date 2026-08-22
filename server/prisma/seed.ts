@@ -8,6 +8,7 @@ import * as bcrypt from "bcryptjs";
 import { PrismaLibSql } from "@prisma/adapter-libsql";
 import { PrismaClient } from "@prisma/client";
 import { seedRolesAndPermissions } from "../src/lib/rbacSeed";
+import { seedDefaultPayrollConfig } from "../src/lib/payrollSeed";
 
 const raw = process.env.DATABASE_URL?.replace(/^file:/, "") ?? "prisma/dev.db";
 const dbFile = path.isAbsolute(raw) ? raw : path.resolve(process.cwd(), raw);
@@ -27,12 +28,17 @@ async function main() {
     await prisma.timeOffAllocation.deleteMany({});
     await prisma.leaveRequest.deleteMany({});
     await prisma.attendance.deleteMany({});
+    await prisma.skill.deleteMany({});
+    await prisma.certification.deleteMany({});
+    await prisma.employeeSalary.deleteMany({});
     await prisma.profile.deleteMany({});
     await prisma.userRole.deleteMany({});
     await prisma.rolePermission.deleteMany({});
     await prisma.user.deleteMany({});
     await prisma.permission.deleteMany({});
     await prisma.role.deleteMany({});
+    await prisma.salaryComponentConfig.deleteMany({});
+    await prisma.payrollSettings.deleteMany({});
     await prisma.company.deleteMany({});
 
     const { adminRole, employeeRole } = await seedRolesAndPermissions(prisma);
@@ -42,6 +48,9 @@ async function main() {
         data: { name: "Odoo India", code: "OI", logoUrl: null },
     });
     console.log("✅ Default Company created: Odoo India (OI).");
+
+    await seedDefaultPayrollConfig(prisma, company.id);
+    console.log("✅ Default payroll policy (salary components, PF, tax) seeded.");
 
     const adminPasswordHash = await bcrypt.hash("AdminSecurePassword123!", 10);
     const adminUser = await prisma.user.create({
@@ -96,6 +105,22 @@ async function main() {
             { userId: testEmployee.id, leaveType: "SICK", allocatedDays: 7, year: new Date().getFullYear() },
         ],
     });
+
+    await prisma.employeeSalary.create({
+        data: { userId: testEmployee.id, monthWage: 50000, workingDaysPerWeek: 5, breakTimeHours: 1 },
+    });
+
+    await prisma.skill.createMany({
+        data: [
+            { userId: testEmployee.id, name: "TypeScript" },
+            { userId: testEmployee.id, name: "Node.js" },
+        ],
+    });
+
+    await prisma.certification.create({
+        data: { userId: testEmployee.id, name: "AWS Certified Developer" },
+    });
+    console.log("✅ Sample salary structure, skills and certifications populated.");
 
     await prisma.attendance.create({
         data: {
