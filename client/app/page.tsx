@@ -32,11 +32,28 @@ export default function DashboardPage() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [checkedIn, setCheckedIn] = useState(false)
   const [selectedEmployee, setSelectedEmployee] = useState<Employee | null>(null)
+  const [employees, setEmployees] = useState(MOCK_EMPLOYEES)
+  const [showNewEmployeeModal, setShowNewEmployeeModal] = useState(false)
+  const [newEmployee, setNewEmployee] = useState({ name: '', status: 'present' as AttendanceStatus })
 
   const filteredEmployees = useMemo(
-    () => MOCK_EMPLOYEES.filter((e) => e.name.toLowerCase().includes(search.toLowerCase())),
-    [search]
+    () => employees.filter((e) => e.name.toLowerCase().includes(search.toLowerCase())),
+    [search, employees]
   )
+
+  function handleAddEmployee() {
+    if (!newEmployee.name.trim()) return
+    
+    const employee: Employee = {
+      id: String(employees.length + 1),
+      name: newEmployee.name,
+      status: newEmployee.status,
+    }
+    
+    setEmployees([...employees, employee])
+    setNewEmployee({ name: '', status: 'present' })
+    setShowNewEmployeeModal(false)
+  }
 
   return (
     <div className="min-h-screen bg-black text-neutral-100">
@@ -90,7 +107,7 @@ export default function DashboardPage() {
 
       {/* Toolbar */}
       <div className="flex items-center gap-3 px-6 py-4">
-        <button className="rounded-md bg-violet-600 px-4 py-2 text-sm font-medium text-white hover:bg-violet-500">
+        <button onClick={() => setShowNewEmployeeModal(true)} className="rounded-md bg-violet-600 px-4 py-2 text-sm font-medium text-white hover:bg-violet-500">
           New
         </button>
         <input
@@ -153,6 +170,62 @@ export default function DashboardPage() {
             >
               Close
             </button>
+          </div>
+        </div>
+      )}
+
+      {/* New employee modal */}
+      {showNewEmployeeModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-4"
+          onClick={() => setShowNewEmployeeModal(false)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-sm rounded-lg border border-neutral-800 bg-neutral-950 p-6"
+          >
+            <h2 className="mb-4 text-lg font-medium text-neutral-100">Add New Employee</h2>
+            
+            <label htmlFor="empName" className="mb-2 block text-sm text-neutral-300">
+              Employee Name
+            </label>
+            <input
+              id="empName"
+              type="text"
+              value={newEmployee.name}
+              onChange={(e) => setNewEmployee({ ...newEmployee, name: e.target.value })}
+              className="mb-4 w-full rounded-md border border-neutral-700 bg-neutral-900 px-3 py-2.5 text-sm text-neutral-100 outline-none focus:border-violet-500"
+              placeholder="Enter employee name"
+            />
+
+            <label htmlFor="empStatus" className="mb-2 block text-sm text-neutral-300">
+              Status
+            </label>
+            <select
+              id="empStatus"
+              value={newEmployee.status}
+              onChange={(e) => setNewEmployee({ ...newEmployee, status: e.target.value as AttendanceStatus })}
+              className="mb-4 w-full rounded-md border border-neutral-700 bg-neutral-900 px-3 py-2.5 text-sm text-neutral-100 outline-none focus:border-violet-500"
+            >
+              <option value="present">Present</option>
+              <option value="leave">Leave</option>
+              <option value="absent">Absent</option>
+            </select>
+
+            <div className="flex gap-2">
+              <button
+                onClick={handleAddEmployee}
+                className="flex-1 rounded-md bg-violet-600 py-2 text-sm font-medium text-white transition hover:bg-violet-500"
+              >
+                Add Employee
+              </button>
+              <button
+                onClick={() => setShowNewEmployeeModal(false)}
+                className="flex-1 rounded-md border border-neutral-700 py-2 text-sm text-neutral-300 hover:border-violet-500"
+              >
+                Cancel
+              </button>
+            </div>
           </div>
         </div>
       )}

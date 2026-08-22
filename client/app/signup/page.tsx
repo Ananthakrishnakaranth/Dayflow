@@ -2,8 +2,10 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 
 export default function SignUpPage() {
+  const router = useRouter()
   const [companyName, setCompanyName] = useState('')
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
@@ -39,6 +41,9 @@ export default function SignUpPage() {
 
     // TODO: wire up your account-creation call here
     console.log('Sign up', { companyName, name, email, phone, password, logoFile })
+    
+    // Redirect to home page after successful signup
+    router.push('/')
   }
 
   return (
