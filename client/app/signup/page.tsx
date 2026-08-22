@@ -47,14 +47,14 @@ export default function SignUpPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-black px-4 py-10">
-      <div className="w-full max-w-md rounded-lg border border-neutral-800 bg-neutral-950 p-8">
-        <div className="mb-8 rounded-md border border-neutral-800 bg-neutral-900 py-3 text-center text-sm text-neutral-400">
-          App / Web Logo
+    <div className="flex min-h-screen items-center justify-center bg-background px-4 py-10">
+      <div className="w-full max-w-md rounded-lg border border-border bg-card p-8 shadow-md">
+        <div className="mb-8 rounded-md border border-border bg-secondary py-3 text-center text-sm text-muted-foreground font-semibold">
+          Dayflow Logo
         </div>
 
         <form onSubmit={handleSignUp} noValidate>
-          <label htmlFor="companyName" className="mb-2 block text-sm text-neutral-300">
+          <label htmlFor="companyName" className="mb-2 block text-sm font-semibold text-foreground">
             Company Name
           </label>
           <input
@@ -62,11 +62,11 @@ export default function SignUpPage() {
             type="text"
             value={companyName}
             onChange={(e) => setCompanyName(e.target.value)}
-            className="mb-4 w-full rounded-md border border-neutral-700 bg-neutral-900 px-3 py-2.5 text-sm text-neutral-100 outline-none focus:border-violet-500"
+            className="mb-4 w-full rounded-md border border-border bg-secondary px-3 py-2.5 text-sm text-foreground outline-none focus:border-foreground transition-colors"
             placeholder="Your company name"
           />
 
-          <label htmlFor="name" className="mb-2 block text-sm text-neutral-300">
+          <label htmlFor="name" className="mb-2 block text-sm font-semibold text-foreground">
             Your Name
           </label>
           <input
@@ -74,11 +74,11 @@ export default function SignUpPage() {
             type="text"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="mb-4 w-full rounded-md border border-neutral-700 bg-neutral-900 px-3 py-2.5 text-sm text-neutral-100 outline-none focus:border-violet-500"
+            className="mb-4 w-full rounded-md border border-border bg-secondary px-3 py-2.5 text-sm text-foreground outline-none focus:border-foreground transition-colors"
             placeholder="John Doe"
           />
 
-          <label htmlFor="email" className="mb-2 block text-sm text-neutral-300">
+          <label htmlFor="email" className="mb-2 block text-sm font-semibold text-foreground">
             Email
           </label>
           <input
@@ -86,11 +86,11 @@ export default function SignUpPage() {
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="mb-4 w-full rounded-md border border-neutral-700 bg-neutral-900 px-3 py-2.5 text-sm text-neutral-100 outline-none focus:border-violet-500"
+            className="mb-4 w-full rounded-md border border-border bg-secondary px-3 py-2.5 text-sm text-foreground outline-none focus:border-foreground transition-colors"
             placeholder="you@company.com"
           />
 
-          <label htmlFor="phone" className="mb-2 block text-sm text-neutral-300">
+          <label htmlFor="phone" className="mb-2 block text-sm font-semibold text-foreground">
             Phone
           </label>
           <input
@@ -98,11 +98,11 @@ export default function SignUpPage() {
             type="tel"
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
-            className="mb-4 w-full rounded-md border border-neutral-700 bg-neutral-900 px-3 py-2.5 text-sm text-neutral-100 outline-none focus:border-violet-500"
+            className="mb-4 w-full rounded-md border border-border bg-secondary px-3 py-2.5 text-sm text-foreground outline-none focus:border-foreground transition-colors"
             placeholder="+1 (555) 000-0000"
           />
 
-          <label htmlFor="password" className="mb-2 block text-sm text-neutral-300">
+          <label htmlFor="password" className="mb-2 block text-sm font-semibold text-foreground">
             Password
           </label>
           <div className="relative mb-4">
@@ -111,7 +111,7 @@ export default function SignUpPage() {
               type={showPassword ? 'text' : 'password'}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full rounded-md border border-neutral-700 bg-neutral-900 px-3 py-2.5 pr-10 text-sm text-neutral-100 outline-none focus:border-violet-500"
+              className="w-full rounded-md border border-border bg-secondary px-3 py-2.5 pr-10 text-sm text-foreground outline-none focus:border-foreground transition-colors"
               placeholder="••••••••"
               autoComplete="new-password"
             />
@@ -119,13 +119,13 @@ export default function SignUpPage() {
               type="button"
               onClick={() => setShowPassword((v) => !v)}
               aria-label={showPassword ? 'Hide password' : 'Show password'}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-500 hover:text-neutral-300"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
             >
               {showPassword ? <EyeOffIcon /> : <EyeIcon />}
             </button>
           </div>
 
-          <label htmlFor="confirmPassword" className="mb-2 block text-sm text-neutral-300">
+          <label htmlFor="confirmPassword" className="mb-2 block text-sm font-semibold text-foreground">
             Confirm Password
           </label>
           <div className="relative mb-4">
@@ -134,7 +134,7 @@ export default function SignUpPage() {
               type={showConfirmPassword ? 'text' : 'password'}
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
-              className="w-full rounded-md border border-neutral-700 bg-neutral-900 px-3 py-2.5 pr-10 text-sm text-neutral-100 outline-none focus:border-violet-500"
+              className="w-full rounded-md border border-border bg-secondary px-3 py-2.5 pr-10 text-sm text-foreground outline-none focus:border-foreground transition-colors"
               placeholder="••••••••"
               autoComplete="new-password"
             />
@@ -142,13 +142,13 @@ export default function SignUpPage() {
               type="button"
               onClick={() => setShowConfirmPassword((v) => !v)}
               aria-label={showConfirmPassword ? 'Hide password' : 'Show password'}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-500 hover:text-neutral-300"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
             >
               {showConfirmPassword ? <EyeOffIcon /> : <EyeIcon />}
             </button>
           </div>
 
-          <label htmlFor="logo" className="mb-2 block text-sm text-neutral-300">
+          <label htmlFor="logo" className="mb-2 block text-sm font-semibold text-foreground">
             Company Logo (Optional)
           </label>
           <input
@@ -156,26 +156,26 @@ export default function SignUpPage() {
             type="file"
             onChange={handleLogoChange}
             accept="image/*"
-            className="mb-4 w-full text-sm text-neutral-400 file:mr-4 file:rounded-md file:border file:border-neutral-700 file:bg-neutral-900 file:px-3 file:py-2 file:text-sm file:font-medium file:text-neutral-300 hover:file:bg-neutral-800"
+            className="mb-4 w-full text-sm text-muted-foreground file:mr-4 file:rounded-md file:border file:border-border file:bg-secondary file:px-3 file:py-2 file:text-sm file:font-semibold file:text-foreground hover:file:bg-card cursor-pointer"
           />
 
           {error && (
-            <p role="alert" className="mb-3 text-sm text-red-400">
+            <p role="alert" className="mb-3 text-sm text-red-500">
               {error}
             </p>
           )}
 
           <button
             type="submit"
-            className="mt-4 w-full rounded-md bg-violet-600 py-2.5 text-sm font-medium text-white transition hover:bg-violet-500"
+            className="mt-4 w-full rounded-md bg-foreground py-2.5 text-sm font-medium text-background transition hover:bg-neutral-800 shadow"
           >
             Sign up
           </button>
         </form>
 
-        <p className="mt-6 text-center text-sm text-neutral-500">
+        <p className="mt-6 text-center text-sm text-muted-foreground">
           Already have an account?{' '}
-          <Link href="/signin" className="text-violet-400 hover:underline">
+          <Link href="/signin" className="text-foreground hover:underline font-semibold decoration-2">
             Sign in
           </Link>
         </p>
