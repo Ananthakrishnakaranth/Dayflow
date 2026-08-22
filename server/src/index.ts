@@ -1,53 +1,32 @@
+import path from "path";
 import express from "express";
-import { PrismaClient } from "@prisma/client";
-import { createClient } from "@libsql/client";
-import { PrismaLibSql } from "@prisma/adapter-libsql";
+import cors from "cors";
+import { prisma } from "./lib/prisma";
+import { seedRolesAndPermissions } from "./lib/rbacSeed";
+import { errorHandler, notFoundHandler } from "./middleware/errorHandler";
 import authRoutes from "./routes/authRoutes";
-import { any } from "zod";
+import employeeRoutes from "./routes/employeeRoutes";
+import attendanceRoutes from "./routes/attendanceRoutes";
+import leaveRoutes from "./routes/leaveRoutes";
 
 const app = express();
-// 2. Next, pass the driver client instance to the Prisma Adapter
-const adapter = new PrismaLibSql({
-    url: process.env.DATABASE_URL!
-}as any);
 
-// 3. Finally, instantiate Prisma Client with the configured adapter
-const prisma = new PrismaClient({ adapter });
-
+app.use(cors());
 app.use(express.json());
+app.use("/uploads", express.static(path.resolve(process.cwd(), "uploads")));
+
 app.use("/api/auth", authRoutes);
+app.use("/api/employees", employeeRoutes);
+app.use("/api/attendance", attendanceRoutes);
+app.use("/api/leave", leaveRoutes);
 
-// Inline Seeding Engine
-async function ensureRolesExist() {
-    try {
-        console.log("🔄 Validating base roles and permissions system config...");
-        const adminRole = await prisma.role.upsert({ where: { name: "ADMIN" }, update: {}, create: { name: "ADMIN" } });
-        const employeeRole = await prisma.role.upsert({ where: { name: "EMPLOYEE" }, update: {}, create: { name: "EMPLOYEE" } });
-
-        const permView = await prisma.permission.upsert({ where: { name: "employee:profile_view" }, update: {}, create: { name: "employee:profile_view" } });
-        const permApprove = await prisma.permission.upsert({ where: { name: "leave:approve" }, update: {}, create: { name: "leave:approve" } });
-
-        await prisma.rolePermission.upsert({
-            where: { roleId_permissionId: { roleId: adminRole.id, permissionId: permApprove.id } },
-            update: {}, create: { roleId: adminRole.id, permissionId: permApprove.id }
-        });
-
-        await prisma.rolePermission.upsert({
-            where: { roleId_permissionId: { roleId: employeeRole.id, permissionId: permView.id } },
-            update: {}, create: { roleId: employeeRole.id, permissionId: permView.id }
-        });
-
-        console.log("✅ Identity and Authorization systems online.");
-    } catch (err) {
-        console.error("⚠️ Background inline-seeding system warning:", err);
-    }
-}
+app.use(notFoundHandler);
+app.use(errorHandler);
 
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, async () => {
-    await ensureRolesExist();
+    console.log("🔄 Validating base roles and permissions system config...");
+    await seedRolesAndPermissions(prisma);
+    console.log("✅ Identity and Authorization systems online.");
     console.log(`🚀 Dayflow HRMS Server operating smoothly on port ${PORT}`);
 });
-
-// Export the driver-configured instance for routing reuse
-export { prisma };

@@ -1,9 +1,6 @@
 import { Request, Response, NextFunction } from "express";
-import jwt from "jsonwebtoken";
-// Loads your local custom database adapter instance from your index file
-import { prisma } from "../index";
-
-const JWT_SECRET = process.env.JWT_SECRET || "fallback_secret_key_change_me";
+import { prisma } from "../lib/prisma";
+import { verifyToken } from "../lib/jwt";
 
 // Extend Express Request typing context to carry decoded session metadata
 export interface AuthenticatedRequest extends Request {
@@ -11,6 +8,7 @@ export interface AuthenticatedRequest extends Request {
         id: string;
         employeeId: string;
         email: string;
+        companyId: string;
         permissions: string[];
     };
 }
@@ -28,7 +26,7 @@ export const authenticateToken = async (req: AuthenticatedRequest, res: Response
 
     try {
         // Decode the token payload configuration parameters
-        const decoded = jwt.verify(token, JWT_SECRET) as any;
+        const decoded = verifyToken(token);
 
         // Look up all user roles, then resolve their linked relational authorization permissions maps
         const userRoles = await prisma.userRole.findMany({
@@ -57,6 +55,7 @@ export const authenticateToken = async (req: AuthenticatedRequest, res: Response
             id: decoded.id,
             employeeId: decoded.employeeId,
             email: decoded.email,
+            companyId: decoded.companyId,
             permissions: Array.from(permissions),
         };
 

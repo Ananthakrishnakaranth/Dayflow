@@ -7,21 +7,46 @@ generator client {
 }
 
 // ==========================================
+// 0. COMPANY / TENANT ROOT
+// ==========================================
+model Company {
+  id        String   @id @default(uuid())
+  name      String   @unique
+  code      String   @unique // 2-letter prefix used in generated employee IDs, e.g. "OI"
+  logoUrl   String?
+  createdAt DateTime @default(now())
+
+  users            User[]
+  payrollSettings  PayrollSettings?
+  salaryComponents SalaryComponentConfig[]
+}
+
+// ==========================================
 // 1. CORE USER IDENTITY MODEL
 // ==========================================
 model User {
-  id            String           @id @default(uuid())
-  employeeId    String           @unique
-  email         String           @unique
-  passwordHash  String
-  createdAt     DateTime         @default(now())
-  
-  // Database Engine Structural Relations
-  userRoles       UserRole[]
-  employeeProfile EmployeeProfile?
-  hrProfile       HRProfile?
-  attendance      Attendance[]
-  leaveRequests   LeaveRequest[]
+  id                 String   @id @default(uuid())
+  companyId          String
+  employeeId         String   @unique
+  firstName          String
+  lastName           String
+  email              String   @unique
+  passwordHash       String
+  mustChangePassword Boolean  @default(false)
+  managerId          String?
+  createdAt          DateTime @default(now())
+
+  company            Company             @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  manager            User?               @relation("ManagerReports", fields: [managerId], references: [id], onDelete: SetNull)
+  directReports      User[]              @relation("ManagerReports")
+  userRoles          UserRole[]
+  profile            Profile?
+  attendance         Attendance[]
+  leaveRequests      LeaveRequest[]
+  timeOffAllocations TimeOffAllocation[]
+  salary             EmployeeSalary?
+  skills             Skill[]
+  certifications     Certification[]
 }
 
 // ==========================================
@@ -59,23 +84,40 @@ model RolePermission {
 }
 
 // ==========================================
-// 3. SEPARATED META STRUCTURE DETAIL TABLES
+// 3. UNIFIED PERSONAL / JOB PROFILE
+// One table for every user regardless of role - Admin and Employee "My Profile"
+// pages need the same fields, so a single table avoids duplicating read/write
+// logic across two near-identical models.
 // ==========================================
-model EmployeeProfile {
-  id              String @id @default(uuid())
-  userId          String @unique
-  address         String
-  phone           String
-  salaryStructure String // Formatted layout metadata tracking parameters
-  user            User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-}
+model Profile {
+  id     String @id @default(uuid())
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-model HRProfile {
-  id             String @id @default(uuid())
-  userId         String @unique
-  department     String
-  officeLocation String
-  user           User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // Job info
+  phone             String?
+  profilePictureUrl String?
+  department        String?
+  designation       String?
+  officeLocation    String?
+  dateOfJoining     DateTime @default(now())
+
+  // Private info
+  dateOfBirth     DateTime?
+  residingAddress String?
+  nationality     String?
+  personalEmail   String?
+  gender          String?
+  maritalStatus   String?
+
+  // Bank details
+  bankAccountNumber String?
+  bankName          String?
+  ifscCode          String?
+  panNumber         String?
+  uanNumber         String?
+
+  salaryStructure String @default("Base: Unassigned") // untouched - Payroll/Salary Info module deferred
 }
 
 // ==========================================
@@ -84,21 +126,38 @@ model HRProfile {
 model Attendance {
   id       String    @id @default(uuid())
   userId   String
-  date     DateTime  @default(now())
+  date     DateTime // date-only, normalized to midnight at write time
   checkIn  DateTime?
   checkOut DateTime?
   status   String    @default("PENDING") // PRESENT, ABSENT, HALF_DAY, LEAVE
   user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, date])
 }
 
 model LeaveRequest {
-  id         String   @id @default(uuid())
-  userId     String
-  leaveType  String   // PAID, SICK, UNPAID
-  startDate  DateTime
-  endDate    DateTime
-  status     String   @default("PENDING") // PENDING, APPROVED, REJECTED
-  remarks    String?
-  hrComments String?
-  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id            String   @id @default(uuid())
+  userId        String
+  leaveType     String // PAID, SICK, UNPAID
+  startDate     DateTime
+  endDate       DateTime
+  days          Float
+  status        String   @default("PENDING") // PENDING, APPROVED, REJECTED
+  remarks       String?
+  hrComments    String?
+  attachmentUrl String?
+  createdAt     DateTime @default(now())
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model TimeOffAllocation {
+  id            String @id @default(uuid())
+  userId        String
+  leaveType     String // PAID, SICK
+  allocatedDays Float
+  usedDays      Float  @default(0)
+  year          Int
+  user          User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, leaveType, year])
 }
