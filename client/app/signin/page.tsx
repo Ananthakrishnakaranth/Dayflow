@@ -1,15 +1,18 @@
 'use client'
 
 import { useState } from 'react'
-import Link from 'next/link'
+import { useAuth } from '@/lib/auth-context'
+import { api, apiErrorMessage } from '@/lib/api'
 
 export default function SignInPage() {
+  const { login } = useAuth()
   const [loginId, setLoginId] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
+  const [submitting, setSubmitting] = useState(false)
 
-  function handleSignIn(e: React.FormEvent) {
+  async function handleSignIn(e: React.FormEvent) {
     e.preventDefault()
     setError('')
 
@@ -18,8 +21,15 @@ export default function SignInPage() {
       return
     }
 
-    // TODO: wire up your auth call here
-    console.log('Sign in', { loginId, password })
+    setSubmitting(true)
+    try {
+      const res = await api.post('/auth/signin', { loginId: loginId.trim(), password })
+      await login(res.data.token)
+    } catch (err) {
+      setError(apiErrorMessage(err, 'Invalid login credentials.'))
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -74,18 +84,12 @@ export default function SignInPage() {
 
           <button
             type="submit"
-            className="mt-4 w-full rounded-md bg-foreground py-2.5 text-sm font-medium text-background transition hover:bg-neutral-800 shadow"
+            disabled={submitting}
+            className="mt-4 w-full rounded-md bg-foreground py-2.5 text-sm font-medium text-background transition hover:bg-neutral-800 shadow disabled:opacity-60"
           >
-            Sign in
+            {submitting ? 'Signing in…' : 'Sign in'}
           </button>
         </form>
-
-        <p className="mt-6 text-center text-sm text-muted-foreground">
-          Don&apos;t have an account?{' '}
-          <Link href="/signup" className="text-foreground hover:underline font-semibold decoration-2">
-            Sign up
-          </Link>
-        </p>
       </div>
     </div>
   )

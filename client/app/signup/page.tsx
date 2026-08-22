@@ -2,10 +2,11 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
+import { useAuth } from '@/lib/auth-context'
+import { api, apiErrorMessage } from '@/lib/api'
 
 export default function SignUpPage() {
-  const router = useRouter()
+  const { login } = useAuth()
   const [companyName, setCompanyName] = useState('')
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
@@ -16,13 +17,14 @@ export default function SignUpPage() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const [logoFile, setLogoFile] = useState<File | null>(null)
   const [error, setError] = useState('')
+  const [submitting, setSubmitting] = useState(false)
 
   function handleLogoChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
     if (file) setLogoFile(file)
   }
 
-  function handleSignUp(e: React.FormEvent) {
+  async function handleSignUp(e: React.FormEvent) {
     e.preventDefault()
     setError('')
 
@@ -30,20 +32,31 @@ export default function SignUpPage() {
       setError('Fill in all fields.')
       return
     }
-    if (password.length < 6) {
-      setError('Password must be at least 6 characters.')
-      return
-    }
     if (password !== confirmPassword) {
       setError('Passwords do not match.')
       return
     }
 
-    // TODO: wire up your account-creation call here
-    console.log('Sign up', { companyName, name, email, phone, password, logoFile })
-    
-    // Redirect to home page after successful signup
-    router.push('/')
+    setSubmitting(true)
+    try {
+      const formData = new FormData()
+      formData.append('companyName', companyName.trim())
+      formData.append('name', name.trim())
+      formData.append('email', email.trim())
+      formData.append('phone', phone.trim())
+      formData.append('password', password)
+      formData.append('confirmPassword', confirmPassword)
+      if (logoFile) formData.append('logo', logoFile)
+
+      const res = await api.post('/auth/signup', formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      })
+      await login(res.data.token)
+    } catch (err) {
+      setError(apiErrorMessage(err, 'Could not create your account.'))
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -167,9 +180,10 @@ export default function SignUpPage() {
 
           <button
             type="submit"
-            className="mt-4 w-full rounded-md bg-foreground py-2.5 text-sm font-medium text-background transition hover:bg-neutral-800 shadow"
+            disabled={submitting}
+            className="mt-4 w-full rounded-md bg-foreground py-2.5 text-sm font-medium text-background transition hover:bg-neutral-800 shadow disabled:opacity-60"
           >
-            Sign up
+            {submitting ? 'Creating account…' : 'Sign up'}
           </button>
         </form>
 

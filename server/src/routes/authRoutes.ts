@@ -6,6 +6,7 @@ import { validatePasswordConfirmation } from "../lib/password";
 import { generateEmployeeId, generateUniqueCompanyCode } from "../lib/employeeId";
 import { companyLogoUpload } from "../lib/upload";
 import { seedDefaultPayrollConfig } from "../lib/payrollSeed";
+import { sendNewEmployeeCredentialsEmail } from "../lib/mailer";
 import { authenticateToken, requirePermission, AuthenticatedRequest } from "../middleware/auth";
 
 const router = Router();
@@ -113,17 +114,19 @@ router.post("/register-employee", authenticateToken, requirePermission("profile:
             },
         });
 
-        console.log(`\n======================================================`);
-        console.log(`✉️  DISPATCHING AUTOMATED ONBOARDING EMAIL TO: ${email}`);
-        console.log(`👉 Welcome to the team, ${firstName}!`);
-        console.log(`👉 Login ID / Email: ${email}`);
-        console.log(`👉 System Generated ID: ${generatedEmployeeId}`);
-        console.log(`👉 Temporary Password: ${temporaryPassword}`);
-        console.log(`⚠️  Please change this password immediately upon first login.`);
-        console.log(`======================================================\n`);
+        const emailResult = await sendNewEmployeeCredentialsEmail({
+            to: email,
+            firstName,
+            employeeId: generatedEmployeeId,
+            temporaryPassword,
+            companyName: company.name,
+        });
 
         return res.status(201).json({
-            message: "Employee profile registered successfully and credential dispatch log simulated.",
+            message: emailResult.sent
+                ? "Employee profile registered successfully. Login credentials were emailed to the employee."
+                : "Employee profile registered successfully, but the credentials email could not be sent - share them manually.",
+            emailSent: emailResult.sent,
             data: {
                 employeeId: generatedEmployeeId,
                 email,
@@ -199,6 +202,37 @@ router.put("/change-password", authenticateToken, async (req: AuthenticatedReque
         });
 
         return res.json({ message: "Password updated successfully." });
+    } catch (error: any) {
+        return res.status(500).json({ error: error.message });
+    }
+});
+
+// =========================================================================
+// 5. CURRENT SESSION (who am I - identity, role permissions, profile basics)
+// =========================================================================
+router.get("/me", authenticateToken, async (req: AuthenticatedRequest, res: Response): Promise<any> => {
+    try {
+        const user = await prisma.user.findUnique({
+            where: { id: req.user!.id },
+            include: { profile: true, company: true },
+        });
+        if (!user) return res.status(404).json({ error: "User not found." });
+
+        return res.json({
+            data: {
+                id: user.id,
+                employeeId: user.employeeId,
+                firstName: user.firstName,
+                lastName: user.lastName,
+                email: user.email,
+                companyId: user.companyId,
+                companyName: user.company.name,
+                mustChangePassword: user.mustChangePassword,
+                profilePictureUrl: user.profile?.profilePictureUrl ?? null,
+                permissions: req.user!.permissions,
+                isAdmin: req.user!.permissions.includes("profile:edit_all"),
+            },
+        });
     } catch (error: any) {
         return res.status(500).json({ error: error.message });
     }
