@@ -23,14 +23,14 @@ export default function SignInPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-black px-4">
-      <div className="w-full max-w-sm rounded-lg border border-neutral-800 bg-neutral-950 p-8">
-        <div className="mb-8 rounded-md border border-neutral-800 bg-neutral-900 py-3 text-center text-sm text-neutral-400">
-          App / Web Logo
+    <div className="flex min-h-screen items-center justify-center bg-background px-4">
+      <div className="w-full max-w-sm rounded-lg border border-border bg-card p-8 shadow-md">
+        <div className="mb-8 rounded-md border border-border bg-secondary py-3 text-center text-sm text-muted-foreground font-semibold">
+          Dayflow
         </div>
 
         <form onSubmit={handleSignIn} noValidate>
-          <label htmlFor="loginId" className="mb-2 block text-sm text-neutral-300">
+          <label htmlFor="loginId" className="mb-2 block text-sm font-semibold text-foreground">
             Login ID / Email
           </label>
           <input
@@ -38,12 +38,12 @@ export default function SignInPage() {
             type="text"
             value={loginId}
             onChange={(e) => setLoginId(e.target.value)}
-            className="mb-5 w-full rounded-md border border-neutral-700 bg-neutral-900 px-3 py-2.5 text-sm text-neutral-100 outline-none focus:border-violet-500"
+            className="mb-5 w-full rounded-md border border-border bg-secondary px-3 py-2.5 text-sm text-foreground outline-none focus:border-foreground transition-colors"
             placeholder="OIJODO20220001 or you@company.com"
             autoComplete="username"
           />
 
-          <label htmlFor="password" className="mb-2 block text-sm text-neutral-300">
+          <label htmlFor="password" className="mb-2 block text-sm font-semibold text-foreground">
             Password
           </label>
           <div className="relative mb-2">
@@ -52,7 +52,7 @@ export default function SignInPage() {
               type={showPassword ? 'text' : 'password'}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full rounded-md border border-neutral-700 bg-neutral-900 px-3 py-2.5 pr-10 text-sm text-neutral-100 outline-none focus:border-violet-500"
+              className="w-full rounded-md border border-border bg-secondary px-3 py-2.5 pr-10 text-sm text-foreground outline-none focus:border-foreground transition-colors"
               placeholder="••••••••"
               autoComplete="current-password"
             />
@@ -60,29 +60,29 @@ export default function SignInPage() {
               type="button"
               onClick={() => setShowPassword((v) => !v)}
               aria-label={showPassword ? 'Hide password' : 'Show password'}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-500 hover:text-neutral-300"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
             >
               {showPassword ? <EyeOffIcon /> : <EyeIcon />}
             </button>
           </div>
 
           {error && (
-            <p role="alert" className="mb-3 text-sm text-red-400">
+            <p role="alert" className="mb-3 text-sm text-red-500">
               {error}
             </p>
           )}
 
           <button
             type="submit"
-            className="mt-4 w-full rounded-md bg-violet-600 py-2.5 text-sm font-medium text-white transition hover:bg-violet-500"
+            className="mt-4 w-full rounded-md bg-foreground py-2.5 text-sm font-medium text-background transition hover:bg-neutral-800 shadow"
           >
             Sign in
           </button>
         </form>
 
-        <p className="mt-6 text-center text-sm text-neutral-500">
+        <p className="mt-6 text-center text-sm text-muted-foreground">
           Don&apos;t have an account?{' '}
-          <Link href="/signup" className="text-violet-400 hover:underline">
+          <Link href="/signup" className="text-foreground hover:underline font-semibold decoration-2">
             Sign up
           </Link>
         </p>
