@@ -28,23 +28,32 @@ export const authenticateToken = async (req: AuthenticatedRequest, res: Response
         // Decode the token payload configuration parameters
         const decoded = verifyToken(token);
 
-        // Look up all user roles, then resolve their linked relational authorization permissions maps
-        const userRoles = await prisma.userRole.findMany({
-            where: { userId: decoded.id },
+        // Re-fetch the user's live companyId/roles from the DB rather than trusting the JWT payload,
+        // since companyId can change (e.g. reseeding replaces the Company row) after the token was issued.
+        const user = await prisma.user.findUnique({
+            where: { id: decoded.id },
             include: {
-                role: {
+                userRoles: {
                     include: {
-                        rolePermissions: {
-                            include: { permission: true }
+                        role: {
+                            include: {
+                                rolePermissions: {
+                                    include: { permission: true }
+                                }
+                            }
                         }
                     }
                 }
             },
         });
 
+        if (!user) {
+            return res.status(403).json({ error: "Invalid or expired token. Authentication failed." });
+        }
+
         // Flatten all active role privileges into a simple, high-speed lookup text array
         const permissions = new Set<string>();
-        userRoles.forEach((ur) => {
+        user.userRoles.forEach((ur) => {
             ur.role.rolePermissions.forEach((rp) => {
                 permissions.add(rp.permission.name);
             });
@@ -52,10 +61,10 @@ export const authenticateToken = async (req: AuthenticatedRequest, res: Response
 
         // Populate Request scope parameters to make session information available to subsequent router drivers
         req.user = {
-            id: decoded.id,
-            employeeId: decoded.employeeId,
-            email: decoded.email,
-            companyId: decoded.companyId,
+            id: user.id,
+            employeeId: user.employeeId,
+            email: user.email,
+            companyId: user.companyId,
             permissions: Array.from(permissions),
         };
 
